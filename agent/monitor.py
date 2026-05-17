@@ -1,6 +1,8 @@
-import psutil, subprocess
+import psutil
+import subprocess
 from networking import check_port
 from logs import readind_log
+
 
 def check_cpu(threshold: float) -> str:
     percent = psutil.cpu_percent(interval=1, percpu=False)
@@ -30,6 +32,7 @@ def main() -> None:
     print(check_disk(80.0))
     check_port()
     readind_log()
+
 
 if __name__ == "__main__":
     main()
