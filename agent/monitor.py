@@ -1,7 +1,7 @@
 import psutil
 import subprocess
 from networking import check_port
-from logs import readind_log
+from logs import read_log
 
 
 def check_cpu(threshold: float) -> str:
@@ -11,11 +11,12 @@ def check_cpu(threshold: float) -> str:
 
 
 def check_ram(threshold: float) -> str:
-    total, available, percent, used, free, active, inactive, buffers, cached, shared, slab = psutil.virtual_memory()
+    (total, available, percent, used, free, active,
+     inactive, buffers, cached, shared, slab) = psutil.virtual_memory()
     total = float(total) / 1_000_000_000
     used = float(used) / 1_000_000_000
     alert = "HIGH !" if percent > threshold else ""
-    return (f"RAM: {total:.3f}/{used:.3f} Gb ({percent}%) {alert}")
+    return f"RAM: {total:.3f}/{used:.3f} Gb ({percent}%) {alert}"
 
 
 def check_disk(threshold: float) -> str:
@@ -23,7 +24,7 @@ def check_disk(threshold: float) -> str:
     total = float(total) / 1_000_000_000
     used = float(used) / 1_000_000_000
     alert = "HIGH !" if percent > threshold else ""
-    return (f"DISK: {total:.3f}/{used:.3f} Gb ({percent}%) {alert}")
+    return f"DISK: {total:.3f}/{used:.3f} Gb ({percent}%) {alert}"
 
 
 def main() -> None:
