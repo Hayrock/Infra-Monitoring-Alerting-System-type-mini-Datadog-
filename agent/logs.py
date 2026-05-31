@@ -1,5 +1,21 @@
+"""
+System monitoring and log analysis module.
+
+This module provides functions to:
+- Detect the Linux distribution of the system
+- Read system log files depending on the distribution
+- Log system information using a structured logging system
+
+Supported distributions:
+- Debian
+- Fedora
+
+It is designed for system diagnostics and basic monitoring purposes.
+"""
+
 import os
 import logging
+from pathlib import Path
 
 # Créer un logger
 logger = logging.getLogger(__name__)
@@ -21,7 +37,7 @@ debug_formatter = logging.Formatter('%(asctime)s - %(levelname)s - '
 debug_handler.setFormatter(debug_formatter)
 
 # Créer un FileHandler pour enregistrer les logs dans un fichier
-file_handler = logging.FileHandler('../agent/app_logs.log')
+file_handler = logging.FileHandler(Path("agent") / "app_logs.log")
 file_handler.setLevel(logging.DEBUG)
 file_formatter = logging.Formatter('%(asctime)s - %(levelname)s - '
                                    '%(message)s in %(filename)s '
@@ -35,6 +51,16 @@ logger.addHandler(file_handler)
 
 
 def detect_distrib() -> str:
+    """
+    Detect the Linux distribution of the system by reading /etc/os-release.
+
+    Returns:
+        str: Linux distribution ID (e.g. 'debian', 'fedora').
+
+    Raises:
+        FileNotFoundError: If /etc/os-release cannot be found.
+        Exception: For unexpected errors during file reading or parsing.
+    """
     path = os.path.join("/", "etc", "os-release")
     try:
         logger.info("Trying to access %s", path)
@@ -62,6 +88,18 @@ def detect_distrib() -> str:
 
 
 def read_log(distrib: str) -> None:
+    """
+    Read system log file depending on the detected Linux distribution.
+
+    Args:
+        distrib (str): Linux distribution name (e.g. 'debian', 'fedora').
+
+    Raises:
+        RuntimeError: If distribution is not supported.
+        PermissionError: If access to log file is denied.
+        FileNotFoundError: If the log file does not exist.
+        Exception: For unexpected errors during file reading.
+    """
     compatible: dict[str, str] = {"fedora": "secure",
                                   "debian": "auth.log"}
 
@@ -76,6 +114,7 @@ def read_log(distrib: str) -> None:
         logger.info("Trying to access file %s", data)
         with open(data, 'r', encoding="utf-8") as file:
             text = file.read()
+            print(text)
             logger.info("File content successfully read from %s", data)
     except PermissionError as exc:
         logger.error("Please relaunch the program with proper permissions, "
@@ -89,8 +128,8 @@ def read_log(distrib: str) -> None:
         logger.error("An unexpected error occurred: %s", e)
         raise
 
-try:
-    distrib_func = detect_distrib()
-    read_log(distrib_func)
-except Exception as e:
-    logger.critical("[ERROR] - '%s'", e)
+# try:
+#     distrib_func = detect_distrib()
+#     read_log(distrib_func)
+# except Exception as e:
+#     logger.critical("[ERROR] - '%s'", e)

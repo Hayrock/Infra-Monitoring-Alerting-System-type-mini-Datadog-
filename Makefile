@@ -1,6 +1,7 @@
 PT := python
 NAME_VENV := Infra_VENV
 VENV := ${NAME_VENV}/bin/activate
+PIP := $(NAME_VENV)/bin/pip
 
 LOG_INFO = echo -e "\033[1;34m[INFO]\033[0m"
 LOG_OK = echo -e "\033[1;32m[OK]\033[0m"
@@ -14,18 +15,31 @@ help:
 	@echo "make all: Install and run progra in Virtual Environnement."
 	@echo "make debug: Launch program in debug mode"
 	@echo "make test: Execute test 'Pytest'."
-	@echo "make lint: Run flake8, flake8-docstring, mypy --strict and pylint."
-	@echo "make re: Reinstall all."
+	@echo "make lint: Run flake8, flake8-docstring (pep257), mypy --strict and pylint."
+	@echo "make re: Rebuild all."
 	@echo "make clean: Clean all cache."
-	@echo "make freeze: Update requirements.txt."
+	@echo "make fclean: Renitialise project as beginning."
 
 install:
 	@${LOG_INFO} "Initializing Virtual Environment..."
 	@${PT} -m venv ${NAME_VENV}
 	@if [ -f "${NAME_VENV}/bin/activate" ]; then \
 		${LOG_OK} "Virtual Environment was created!"; \
+		echo ""; \
 	else \
 		${LOG_ERR} "Virtual Environment cannot be created."; \
+		exit 1; \
+	fi
+
+	@${LOG_INFO} "Upgrading pip..."
+	@${PIP} install --upgrade pip
+
+	@${LOG_INFO} "Installing requirements..."
+	@if [ -f "requirements.txt" ]; then \
+		${PIP} install -r requirements.txt && ${LOG_OK} "All requirements installed!"; \
+	else \
+		${LOG_ERR} "requirements.txt not found!"; \
+		exit 1; \
 	fi
 
 run: install
@@ -63,27 +77,37 @@ run: install
 	fi
 
 all: install run
+	@${LOG_INFO} "Rebuild all project from scratch."
 
 debug: install
 	${python}
 
 test:
 
-lint: install
-	@${LOG_INFO} "Running Flake8 and Flake8-docstring."
-	@flake8 agent/*.py
-	@flake8 --docstrings-convention pep257 agent/*.py
-	@echo ""
-
-	@${LOG_INFO} "Running mypy --strict."
-	@mypy --strict agent/*.py
-	@echo ""
-
-	@${LOG_INFO} "Running pylint."
-	@pylint agent/*.py
-	@echo ""
-
-	@${LOG_OK} "All test passed."
+lint:
+	set -e; \
+	if [ -f "${NAME_VENV}/bin/activate" ]; then \
+		${LOG_INFO} "Launching program with Virtual Environnement."; \
+		. ${VENV} && pip install -r requirements.txt; \
+		echo ""; \
+		echo "==== RUNNING ===="; \
+		echo "You're actually in $$(${NAME_VENV}/bin/python -c 'import sys; print(sys.prefix)')"; \
+		echo ""; \
+		${LOG_INFO} "Running Flake8 and Flake8-docstring (pep257)."; \
+		flake8 agent/*.py; \
+		flake8 --docstring-convention pep257 agent/*.py; \
+		${LOG_OK} "Flake8 and Flake8-docstring (pep257) pass. "; \
+		echo ""; \
+		${LOG_INFO} "Running mypy --strict."; \
+		mypy --strict agent/*.py; \
+		echo ""; \
+		${LOG_INFO} "Running pylint."; \
+		pylint agent/*.py; \
+		echo ""; \
+		${LOG_OK} "All test passed."; \
+	else \
+		$(LOG_ERR) "Cannot launch 'make lint' wihtout Virtual Environnement please do command 'make install'."; \
+	fi
 
 clean:
 	@${LOG_INFO} "Cleanning all cache files."
@@ -93,7 +117,7 @@ clean:
 
 fclean: clean
 	@${LOG_INFO} "Erase all file and put back project as in origine."
-	@rm -rf app_logs.log ${NAME_VENV}
+	@rm -rf agent/app_logs.log ${NAME_VENV}
 	@${LOG_OK} "Project was renitialize."
 	@echo ""
 
@@ -102,8 +126,3 @@ re:
 	@$(MAKE) fclean
 	@$(MAKE) all
 	@${LOG_OK} "Building was finish."
-
-freeze:
-
-
-
