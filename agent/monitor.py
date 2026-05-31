@@ -37,8 +37,7 @@ def check_ram(threshold: float) -> str:
     Returns:
         str: état de la RAM avec éventuelle alerte.
     """
-    (total, _, percent, used, _, _,
-     _, _, _, _, _) = psutil.virtual_memory()
+    total, _, percent, used, _, _, _, _, _, _, _ = psutil.virtual_memory()
 
     total_gb: float = total / 1_000_000_000
     used_gb: float = used / 1_000_000_000
@@ -57,7 +56,7 @@ def check_disk(threshold: float) -> str:
     Returns:
         str: état du disque avec éventuelle alerte.
     """
-    total, used, _, percent = psutil.disk_usage('/')
+    total, used, _, percent = psutil.disk_usage("/")
 
     total_gb: float = total / 1_000_000_000
     used_gb: float = used / 1_000_000_000
